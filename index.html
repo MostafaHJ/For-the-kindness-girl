@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Good morning</title>
+<meta name="claude:search" content="A cute pink good morning greeting with floating hearts and flowers. A button opens an animated bouquet of pink lilies with a pink ribbon on black.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe3ec;--ink:#a3254f;--soft:#d9607f;--btn:#c93665;--btnink:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2a0f1b;--ink:#ffc2d4;--soft:#f08aa8;--btn:#ff8fb1;--btnink:#3a0b1d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#2a0f1b;--ink:#ffc2d4;--soft:#f08aa8;--btn:#ff8fb1;--btnink:#3a0b1d}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:Quicksand,sans-serif;overflow:hidden}
+section{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+section[hidden]{display:none}
+h1{font:400 clamp(2.4rem,11vw,4.2rem)/1.5 Pacifico,cursive;margin:0 24px;max-width:11em;z-index:1}
+.big{font-size:4rem;z-index:1}
+button{font:600 1.1rem Quicksand,sans-serif;border:0;border-radius:99px;padding:15px 30px;background:var(--btn);color:var(--btnink);cursor:pointer;z-index:1;margin-top:28px;box-shadow:0 5px 0 var(--soft)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--soft)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.f{position:absolute;bottom:-60px;animation:up linear infinite;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh) rotate(320deg)}}
+@media(prefers-reduced-motion:reduce){.f{animation:none;bottom:var(--b)}}
+#flowers{background:#000}
+canvas{touch-action:manipulation;cursor:pointer;-webkit-user-select:none;user-select:none;width:min(100vw,56.25vh);max-height:100%;aspect-ratio:9/16}
+#flowers button{position:absolute;top:8px;left:12px;margin:0;padding:8px 16px;font-size:.9rem;background:#ff8fb1;color:#3a0b1d;box-shadow:none}
+</style>
+</head>
+<body>
+<section id="home">
+  <div class="big" aria-hidden="true">🌷💗🌸</div>
+  <h1>good morning the most gorgeous girl</h1>
+  <button id="go">open your flowers 💐</button>
+</section>
+<section id="flowers" hidden>
+  <canvas id="c" width="450" height="800" role="img" aria-label="A blooming bouquet of pink lilies"></canvas>
+  <button id="back">back 💗</button>
+</section>
+<script>
+const home=document.getElementById('home'),fl=document.getElementById('flowers');
+const icons=['💗','🌸','💕','🌷','🤍','🌼'];
+for(let i=0;i<22;i++){const s=document.createElement('span');s.className='f';s.textContent=icons[i%6];s.setAttribute('aria-hidden','true');
+s.style.cssText=`left:${(i*37)%96}%;font-size:${16+(i*7)%20}px;animation-duration:${7+(i*3)%7}s;animation-delay:-${(i*1.7)%12}s;--b:${(i*43)%92}%`;home.appendChild(s)}
+
+const out=document.getElementById('c').getContext('2d');
+const clamp=v=>Math.max(0,Math.min(1,v));
+const L=[[118,250,72,-.5],[332,245,74,.45],[225,170,82,0],[92,375,68,-.9],[362,375,70,.85],[165,335,88,-.2],[288,345,86,.25],[226,265,80,.1]];
+let start=0,raf=0,P=[],hearts=[],pop=[],msg='',msgAt=0,taps=0;
+const WORDS=['you are so pretty','my favorite girl','you make mornings better','smile for me','prettier than lilies','have the sweetest day'];
+document.getElementById('c').addEventListener('pointerdown',e=>{
+  const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)*450/r.width,y=(e.clientY-r.top)*800/r.height,now=performance.now();
+  let hit=-1,best=80;P.forEach(([a,b],i)=>{const d=Math.hypot(x-a,y-b);if(d<best){best=d;hit=i}});
+  const n=hit<0?5:22;
+  for(let i=0;i<n;i++)hearts.push({x,y,vx:(Math.random()-.5)*(hit<0?90:220),vy:-50-Math.random()*190,s:12+Math.random()*(hit<0?10:22),t:now,c:['#ff5c97','#ff8fb8','#ffc2d9','#e8336f'][i%4]});
+  if(hit>=0){pop[hit]=now;msg=WORDS[taps++%WORDS.length];msgAt=now;if(navigator.vibrate)navigator.vibrate(25)}
+});
+function curve(c,w,p){out.strokeStyle=c;out.lineWidth=w;out.lineCap='round';out.beginPath();out.moveTo(p[0],p[1]);out.bezierCurveTo(...p.slice(2));out.stroke()}
+function oval(c,x,y,a,b,r){out.fillStyle=c;out.beginPath();out.ellipse(x,y,a,b,r,0,7);out.fill()}
+function petal(len,wid,c1,c2){
+  const g=out.createLinearGradient(0,0,0,-len);g.addColorStop(0,'#fff3c9');g.addColorStop(.3,c1);g.addColorStop(.75,c2);g.addColorStop(1,'#ffe0ec');
+  out.fillStyle=g;out.beginPath();out.moveTo(0,0);
+  out.bezierCurveTo(-wid,-len*.25,-wid*.9,-len*.72,0,-len);
+  out.bezierCurveTo(wid*.9,-len*.72,wid,-len*.25,0,0);out.fill();
+  out.strokeStyle='#ffd3e3';out.lineWidth=1;out.stroke();
+  curve('#d62e74',1.6,[0,-4,-2,-len*.3,2,-len*.6,0,-len*.85]);
+  for(let i=0;i<7;i++)oval('#b81f60',(i%2?1:-1)*(3+i%3*3),-len*(.2+i*.045),1.4,1.4,0);
+}
+function lily(x,y,R,rot,b){
+  out.save();out.translate(x,y);out.rotate(rot);out.scale(1,.92);
+  const open=.25+.75*b;
+  [1,0].forEach(front=>{for(let k=0;k<3;k++){
+    out.save();out.rotate((k*2.094+front*1.047)*open);out.scale(.55+.45*b,.55+.45*b);
+    petal(R,R*(front?.34:.42),front?'#f4699f':'#ff8cba',front?'#ff9dc3':'#ffbcd6');out.restore();}});
+  for(let k=0;k<6;k++){const a=(k-2.5)*.42,l=R*.62*b,ex=Math.sin(a)*l,ey=-Math.cos(a)*l;
+    curve('#e9f5b8',2,[0,0,0,-l*.5,ex*.6,ey,ex,ey]);oval('#8a3b12',ex,ey,5*b,2.4*b,a)}
+  oval('#cfe58a',0,0,7,7,0);out.restore();
+}
+function frame(now){
+  const t=(now-start)/1000,grow=1-(1-clamp(t/1.6))**3,sway=Math.sin(t*1.3)*4;
+  out.fillStyle='#000';out.fillRect(0,0,450,800);
+  P=L.map(([x,y,R,r])=>[225+(x-225+sway)*grow,520+(y-520)*grow]);
+  P.forEach(([x,y],i)=>{curve('#4f8a3a',6,[225,540,225,460,x,y+100,x,y]);curve('#3f7430',7,[225,540,225,600,195+i*9,640,185+i*11,710])});
+  [[-1,120,330],[1,335,320],[-1,75,480],[1,378,470]].forEach(([d,x,y])=>{
+    out.fillStyle='#3f7d35';out.beginPath();out.moveTo(225,540);out.quadraticCurveTo(225+d*40,y,x,y-20*grow);out.quadraticCurveTo(225+d*130,y+90,225,540);out.fill()});
+  L.forEach(([x,y,R,r],i)=>{const q=clamp((now-(pop[i]||-9999))/700);lily(P[i][0],P[i][1],R*(.4+.6*grow)*(1+.22*Math.sin(q*Math.PI)),r+Math.sin(q*18)*.12*(1-q),clamp((t-1-i*.18)/1.5))});
+  const k=clamp((t-2.4)/1);
+  if(k){[-1,1].forEach(d=>{curve('#ff6fa5',16*k,[225,540,225+d*110*k,465,225+d*120*k,600,225,546]);
+    curve('#ff6fa5',13*k,[225,546,225+d*55,590,225+d*15,640,225+d*65*k,546+140*k])});oval('#ffa3c6',225,543,15*k,13*k,0)}
+  out.font='14px serif';
+  for(let i=0;i<34;i++){out.globalAlpha=Math.max(0,Math.sin(t*2+i*2.4))*clamp(t-2);out.fillStyle='#ffd9e8';out.fillText(i%3?'✦':'♥',(i*137)%440,50+(i*89)%620)}
+  out.textAlign='center';
+  hearts=hearts.filter(h=>now-h.t<1800);
+  hearts.forEach(h=>{const a=Math.max(0,(now-h.t)/1000);out.globalAlpha=clamp(1.8-a);out.fillStyle=h.c;out.font=h.s+'px serif';out.fillText('♥',h.x+h.vx*a,h.y+h.vy*a+90*a*a)});
+  out.globalAlpha=1;out.fillStyle='#ffc2d4';out.font='24px Pacifico,cursive';
+  if(msg)out.fillText(msg+' ♥',225,90);
+  out.font='22px Pacifico,cursive';
+  if(t>3)out.fillText(taps?'for the most gorgeous girl ♥':'tap the lilies 💗',225,752);
+  out.textAlign='left';raf=requestAnimationFrame(frame);
+}
+function route(){
+  const on=location.hash==='#flowers';
+  home.hidden=on;fl.hidden=!on;cancelAnimationFrame(raf);
+  if(on){start=performance.now();raf=requestAnimationFrame(frame)}
+}
+document.getElementById('go').onclick=()=>location.hash='flowers';
+document.getElementById('back').onclick=()=>location.hash='home';
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
